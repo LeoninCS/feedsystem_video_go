@@ -61,6 +61,7 @@ services:
     restart: always
     environment:
       CONFIG_PATH: /app/configs/config.yaml
+      TRUSTED_PROXY: &nginx_ip "172.30.250.2"
       JWT_SECRET: ${JWT_SECRET:-feedsystem-dev-secret-key}
       MYSQL_DATABASE: ${MYSQL_DATABASE:-feedsystem}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-123456}
@@ -69,6 +70,9 @@ services:
       RABBITMQ_PASS: ${RABBITMQ_PASS:-password123}
     ports:
       - "8080:8080"
+    networks:
+      - default
+      - proxy
     volumes:
       - ./backend/configs/config.docker.yaml:/app/configs/config.yaml:ro
       - backend_uploads:/app/.run/uploads
@@ -121,6 +125,9 @@ services:
     restart: always
     ports:
       - "5173:80"
+    networks:
+      proxy:
+        ipv4_address: *nginx_ip
     depends_on:
       - backend
     healthcheck:
@@ -128,6 +135,13 @@ services:
       interval: 10s
       timeout: 5s
       retries: 3
+
+networks:
+  proxy:
+    ipam:
+      config:
+        - subnet: 172.30.250.0/29
+          ip_range: 172.30.250.4/30
 
 volumes:
   mysql_data:
