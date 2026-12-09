@@ -13,6 +13,7 @@ import (
 	"feedsystem_video_go/internal/video"
 	"feedsystem_video_go/internal/worker"
 	"log"
+	"os"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -21,7 +22,11 @@ import (
 
 func SetRouter(db *gorm.DB, cache *rediscache.Client, rmq *rabbitmq.RabbitMQ) *gin.Engine {
 	r := gin.Default()
-	if err := r.SetTrustedProxies(nil); err != nil {
+	var trustedProxies []string
+	if proxy := os.Getenv("TRUSTED_PROXY"); proxy != "" {
+		trustedProxies = []string{proxy}
+	}
+	if err := r.SetTrustedProxies(trustedProxies); err != nil {
 		log.Printf("SetTrustedProxies failed: %v", err)
 	}
 	r.GET("/healthz", func(c *gin.Context) {
